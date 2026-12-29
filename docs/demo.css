@@ -20,3 +20,4 @@ button:not(:disabled):hover{background:#e1ecfb}button:focus-visible,select:focus
 .actions .dial:not(:disabled):hover{background:#16469e}.text-button{align-self:start;background:#fff;margin-top:8px}
 .foot{font-size:14px;color:#526a83;margin-top:18px}.foot a{color:#174ca8}
 @media(max-width:670px){.wrap{width:min(100% - 24px,520px)}.top{align-items:start;flex-wrap:wrap;padding-block:20px}.desk{grid-template-columns:1fr;margin-top:14px;gap:12px}.screen{min-height:0}.screen,.phone{padding:15px}}
+.screen-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}.audio-status{color:#526a83;font-size:14px}

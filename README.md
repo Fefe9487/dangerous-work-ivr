@@ -1,6 +1,6 @@
 # 危險作業通報 IVR
 
-Asterisk 22 LTS、PJSIP、Ubuntu 24.04 與 Docker Compose。正式部署目標為 GCP Compute Engine 私有 VM。測試可在本機完成，進線 7000 不需要 FXO。也可開啟 [GitHub Pages 文字試玩](https://fefe9487.github.io/dangerous-work-ivr/) 在瀏覽器操作按鍵流程。
+Asterisk 22 LTS、PJSIP、Ubuntu 24.04 與 Docker Compose。正式部署目標為 GCP Compute Engine 私有 VM。測試可在本機完成，進線 7000 不需要 FXO。也可開啟 [GitHub Pages 語音試玩](https://fefe9487.github.io/dangerous-work-ivr/) 在瀏覽器操作按鍵流程。
 
 ## 本機啟動
 
@@ -29,7 +29,7 @@ docker compose ps
 
 ## 本機瀏覽器試撥
 
-IVR 在示範模式運行時，可另開終端機執行 `python tests/local_phone.py`，再從同一台電腦開啟 [試撥頁](http://127.0.0.1:8081/) 並按「撥打 7000」。網頁把按鍵送至本機 SIP 分機 9001，接收 Asterisk 回傳的 RTP。公開版可在 GitHub Pages 看見目前節點與可用按鍵。可用滑鼠或實體數字鍵盤操作。要測試與真人客服的雙向談話，使用上節的 SIP 軟體電話。
+IVR 在示範模式運行時，可另開終端機執行 `python tests/local_phone.py`，再從同一台電腦開啟 [試撥頁](http://127.0.0.1:8081/) 並按「撥打 7000」。網頁把按鍵送至本機 SIP 分機 9001，接收 Asterisk 回傳的 RTP。GitHub Pages 提供示範錄音、目前節點與可用按鍵。可用滑鼠或實體數字鍵盤操作。要測試與真人客服的雙向談話，使用上節的 SIP 軟體電話。
 
 ## 管理介面
 
@@ -45,7 +45,7 @@ IVR 在示範模式運行時，可另開終端機執行 `python tests/local_phon
 | `sounds/zh-TW/` | 由業務與技術權責單位核定的正式 WAV，以及核定的維護公告。 |
 | `.env` | 所在環境、SIP 位址、端點開關與密碼。由初始化腳本產生並排除於 Git 和映像建置內容。 |
 
-公開專案提供文字試玩與靜音 SIP 示範。取得核定正式錄音後，放入 `sounds/zh-TW/`，依 `config/ivr.yaml` 的基本名逐項比對。
+公開專案的 GitHub Pages 播放示範錄音，本機 SIP 預設以靜音示範。取得核定正式錄音後，放入 `sounds/zh-TW/`，依 `config/ivr.yaml` 的基本名逐項比對。
 
 ```sh
 sh scripts/convert-audio.sh input.wav sounds/zh-TW/p1.wav

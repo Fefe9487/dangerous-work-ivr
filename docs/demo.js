@@ -1,7 +1,7 @@
 "use strict";
 
 const ui = Object.fromEntries(
-  ["status","title","prompt","notice","options","timeout","scenario","keypad","dial","hangup"]
+  ["status","title","prompt","notice","options","timeout","replay","audio-status","scenario","keypad","dial","hangup"]
     .map((id) => [id, document.getElementById(id)])
 );
 
@@ -50,6 +50,73 @@ let tech = null;
 let misses = 0;
 let attempts = 0;
 let active = false;
+let audioContext;
+let audioSource;
+let playback = 0;
+let lastPrompts = [];
+const buffers = new Map();
+
+function stopAudio() {
+  playback++;
+  if (audioSource) {
+    audioSource.stop();
+    audioSource = null;
+  }
+  ui["audio-status"].textContent = "";
+}
+
+function promptBuffer(name) {
+  if (!buffers.has(name)) {
+    const task = fetch("./demo-audio/" + encodeURIComponent(name) + ".wav?v=audio1")
+      .then((reply) => {
+        if (!reply.ok) throw new Error("語音檔未載入");
+        return reply.arrayBuffer();
+      })
+      .then((bytes) => audioContext.decodeAudioData(bytes))
+      .catch((error) => {
+        buffers.delete(name);
+        throw error;
+      });
+    buffers.set(name, task);
+  }
+  return buffers.get(name);
+}
+
+async function play(prompts) {
+  stopAudio();
+  lastPrompts = prompts;
+  ui.replay.disabled = prompts.length === 0;
+  if (!prompts.length) return;
+  const current = playback;
+  ui["audio-status"].textContent = "載入語音…";
+  try {
+    if (!audioContext) audioContext = new AudioContext();
+    await audioContext.resume();
+    const samples = await Promise.all(prompts.map(promptBuffer));
+    for (const sample of samples) {
+      if (current !== playback) return;
+      ui["audio-status"].textContent = "播放中";
+      const source = audioContext.createBufferSource();
+      audioSource = source;
+      source.buffer = sample;
+      source.connect(audioContext.destination);
+      await new Promise((resolve) => {
+        source.onended = resolve;
+        source.start();
+      });
+      source.disconnect();
+      if (audioSource === source) audioSource = null;
+    }
+    if (current === playback) ui["audio-status"].textContent = "播放完畢";
+  } catch {
+    if (current === playback) ui["audio-status"].textContent = "無法播放語音，請按重播語音。";
+  }
+}
+
+function nodePrompts() {
+  if (node === "T5") return [...routes.nodes[tech].audio, ...routes.nodes.T5.audio];
+  return routes.nodes[node]?.audio || [];
+}
 
 for (const digit of "123456789*0#") {
   const button = document.createElement("button");
@@ -87,18 +154,25 @@ function show(message = "") {
   for (const button of ui.keypad.children) button.disabled = !active || node === "AGENT";
 }
 
-function navigate(target) {
+function navigate(target, {opening = false, manualHangup = false} = {}) {
   misses = 0;
+  const prefix = opening ? [routes.prompts.opening] : [];
   if (target === "SCOPE") {
     node = "M0";
     show("人工客服僅協助平台操作與系統異常。個案作業認定請走勞檢指引。");
+    play([routes.prompts.scope, ...nodePrompts()]);
     return;
   }
   if (target === "H0") {
     const scenario = ui.scenario.value;
     if (scenario === "closed") target = "H1";
-    else if (scenario === "open") target = "AGENT";
-    else target = ++attempts >= routes.maxRingAttempts ? "H2_LIMIT" : "H2";
+    else if (scenario === "open") {
+      prefix.push(routes.prompts.transfer);
+      target = "AGENT";
+    } else {
+      if (attempts === 0) prefix.push(routes.prompts.transfer);
+      target = ++attempts >= routes.maxRingAttempts ? "H2_LIMIT" : "H2";
+    }
   }
   if (target === "TECH_PREVIOUS") target = tech;
   if (routes.nodes[target]?.next === "T5") {
@@ -108,6 +182,8 @@ function navigate(target) {
   node = target;
   active = node !== "E0";
   show();
+  const clips = node === "E0" && !manualHangup ? [routes.prompts.closing] : nodePrompts();
+  play([...prefix, ...clips]);
 }
 
 function press(key) {
@@ -123,15 +199,17 @@ function press(key) {
     show("連續兩次未收到有效選項，已結束通話。");
   } else {
     show("未收到有效選項，請依提示重新選擇。");
+    play([routes.prompts.invalid, ...nodePrompts()]);
   }
 }
 
 ui.dial.addEventListener("click", () => {
   tech = null;
   attempts = 0;
-  navigate("M0");
+  navigate("M0", {opening: true});
 });
-ui.hangup.addEventListener("click", () => navigate("E0"));
+ui.hangup.addEventListener("click", () => navigate("E0", {manualHangup: true}));
+ui.replay.addEventListener("click", () => play(lastPrompts));
 ui.timeout.addEventListener("click", () => press(null));
 window.addEventListener("keydown", (event) => {
   if (active && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && /^[0-9*#]$/.test(event.key)) {
@@ -140,7 +218,7 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
-fetch("./routes.json")
+fetch("./routes.json?v=audio1")
   .then((reply) => {
     if (!reply.ok) throw new Error("無法載入按鍵流程");
     return reply.json();

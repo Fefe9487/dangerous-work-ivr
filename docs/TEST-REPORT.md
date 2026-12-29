@@ -1,6 +1,6 @@
 # IVR 測試報告
 
-以下為 2026-12-29 的本機 IVR 驗收。公開版的自動化 RTP 測試會在測試期間建立短技術訊號，沒有附帶任何語音檔。最初於同日在本機 Windows Docker Desktop 的 Linux 容器執行。容器使用 Ubuntu 24.04、Asterisk 22.12.0 與 PJSIP。自動化話機送出真正的 UDP SIP INVITE、REGISTER、ACK、BYE、REFER、RTP 與 RFC4733 事件。服務時段測試使用各自隔離的容器、合成日期與臺北時區。測試國定假日及補班時用測試排程，不拿日期當機關核定日曆。
+以下為 2026-12-29 的本機 IVR 驗收。公開版的自動化 RTP 測試會在測試期間建立短技術訊號，GitHub Pages 的示範錄音獨立放在 docs/demo-audio。最初於同日在本機 Windows Docker Desktop 的 Linux 容器執行。容器使用 Ubuntu 24.04、Asterisk 22.12.0 與 PJSIP。自動化話機送出真正的 UDP SIP INVITE、REGISTER、ACK、BYE、REFER、RTP 與 RFC4733 事件。服務時段測試使用各自隔離的容器、合成日期與臺北時區。測試國定假日及補班時用測試排程，不拿日期當機關核定日曆。
 
 | 項目 | 結果 | 已驗證內容 |
 | --- | --- | --- |

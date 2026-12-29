@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#122541">
 <title>危險作業通報 IVR 試玩</title>
-<link rel="stylesheet" href="./demo.css">
-<script src="./demo.js" defer></script>
+<link rel="stylesheet" href="./demo.css?v=audio1">
+<script src="./demo.js?v=audio1" defer></script>
 </head>
 <body>
 <header>
@@ -18,14 +18,18 @@
 <main class="wrap">
   <div class="desk">
     <section class="screen" aria-label="通話內容">
-      <div class="screen-top"><span class="status" id="status" data-value="idle">待撥號</span><span>文字試玩</span></div>
+      <div class="screen-top"><span class="status" id="status" data-value="idle">待撥號</span><span>流程展示</span></div>
       <div id="message" aria-live="polite">
         <h2 id="title">撥打 7000</h2>
         <p id="prompt">選擇客服情境後，按「撥打 7000」開始。</p>
         <p id="notice" class="notice" hidden></p>
         <ul id="options" class="options" aria-label="目前可用選項"></ul>
       </div>
-      <button type="button" id="timeout" class="text-button" disabled>模擬未按鍵</button>
+      <div class="screen-tools">
+        <button type="button" id="replay" class="text-button" disabled>重播語音</button>
+        <button type="button" id="timeout" class="text-button" disabled>模擬未按鍵</button>
+        <span id="audio-status" class="audio-status" role="status"></span>
+      </div>
     </section>
     <section class="phone" aria-label="電話鍵盤">
       <label for="scenario">客服情境</label>
@@ -41,7 +45,7 @@
       </div>
     </section>
   </div>
-  <p class="foot">網頁以文字呈現流程。要用 SIP 實際試撥，請參考 <a href="https://github.com/Fefe9487/dangerous-work-ivr#本機啟動">本機部署說明</a>。</p>
+  <p class="foot">本頁播放示範錄音並顯示按鍵流程。要用 SIP 實際試撥，請參考 <a href="https://github.com/Fefe9487/dangerous-work-ivr#本機啟動">本機部署說明</a>。</p>
 </main>
 </body>
 </html>
