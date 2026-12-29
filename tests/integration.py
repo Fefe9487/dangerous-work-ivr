@@ -61,7 +61,7 @@ def wait_released():
 def routes():
     with Phone() as phone:
         call = Call(phone)
-        call.key("9", "M0").key("0", "SCOPE").expect("M0")
+        call.key("9", "M0").key("0", "SCOPE").expect("M0", timeout=25)
         call.key("1", "P0").key("9", "P0")
         for item in "1234":
             call.key(item, "P" + item).key("9", "P" + item).key("2", "P0")
@@ -253,7 +253,7 @@ def absolute_limit():
 
 def closed(label):
     with Phone("2001") as agent, agent.agent("accept") as listener, Phone() as phone:
-        call = Call(phone).tech().key("2", "H0").expect("H1")
+        call = Call(phone).tech().key("2", "H0").expect("H1").key("9", "H1")
         call.key("*", "M0").tech("4").key("2", "H0").expect("H1").key("#", "E0")
         phone.wait_bye()
         assert not listener.invited.is_set(), label

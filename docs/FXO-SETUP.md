@@ -20,11 +20,11 @@
 | Preferred Vocoder | G.711 A-law 或 μ-law。依採用的編碼測試雙向音訊。 |
 | NAT Traversal / RTP | 私有路由 VPN 優先，關閉不適用的 STUN、UPnP 與 SIP ALG。容器端 SIP UDP 5060、RTP UDP 10000–10063，閘道端 RTP 依其韌體配置並由兩側 ACL 確認。 |
 | VoIP → PSTN | 清空 Forward to PSTN 和 PSTN 外撥路由。FXS VoIP 帳號如無需求則停用。 |
-| 裝置管理 | 更改預設管理密碼。管理頁限管理網段。停用未核准的雲端管理、遠端佈署或自動配置服務。 |
+| 裝置管理 | 更改預設管理密碼。管理頁限管理網段。停用未核准的雲端管理、遠端部署或自動配置服務。 |
 
 SIP 註冊使用 `fxo1001`。設備同時以固定 VPN 位址辨識進線，便於處理 From 使用來電號碼的裝置。INVITE 仍驗證帳密，允許的目的地只有 7000。設備實測時確認來電 INVITE 接到 401 後確實用 FXO Authenticate ID 重新送出。 [Asterisk PJSIP 驗證](https://docs.asterisk.org/Configuration/Channel-Drivers/SIP/Configuring-res_pjsip/PJSIP-Authentication/)
 
-## 台灣類比線路驗收及回復
+## 臺灣類比線路驗收及回復
 
 1. 跟中華電信確認實際電路的來電顯示方式、到達時序及掛斷監督訊號。對照閘道器的 PSTN CID 選項設定。至少用中華電信市話、手機各撥一通，查看由權責人員核准的暫時測試觀察，測隱藏號碼也能進 IVR。
 2. 從外線撥入測 `1`、`0`、`9`、`*`、`#`，確認類比到 SIP 的 DTMF 每按一次只出現一次。測早掛、語音中掛斷、客服接通後從兩端各掛一次，再測下一通可立即接入。

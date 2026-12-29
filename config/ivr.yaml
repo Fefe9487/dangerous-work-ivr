@@ -56,7 +56,7 @@ nodes:
     keys: {"1": E0, "2": H0, "3": L0, "9": TECH_PREVIOUS, "*": T0}
   H1:
     audio: [h1]
-    keys: {"*": M0, "#": E0}
+    keys: {"9": H1, "*": M0, "#": E0}
   H2:
     audio: [h2]
     keys: {"1": H0, "*": M0, "#": E0}

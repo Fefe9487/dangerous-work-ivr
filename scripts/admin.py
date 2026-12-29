@@ -90,7 +90,7 @@ def render(mode, message="", error=False):
     )
     days = "".join(
         f'<label>{label}<input name="{day}" type="text" value="{escape(", ".join(hours[mode][day]))}" '
-        'placeholder="09:00-12:00, 13:00-17:00"></label>'
+        'placeholder="09:00-12:30, 13:30-17:00"></label>'
         for day, label in zip(DAYS, DAY_LABELS)
     )
     flags = "".join(
@@ -115,7 +115,7 @@ def render(mode, message="", error=False):
 <form method="post" action="/apply">{csrf}{view}<button type="submit">套用已儲存的排程</button></form></section>
 <form method="post" action="/save">{csrf}{view}<input type="hidden" name="revision" value="{revision()}">
 <section class="card"><h2>人工服務排程</h2><nav aria-label="排程模式">{navigation}</nav>
-<p class="help">臺北時間。使用 24 小時制，午休可用兩個時段分開。留空代表休息。</p>
+<p class="help">臺北時間。使用 24 小時制，午休可用兩個時段分開。留空代表休息。變更服務時段後請同步更新 m0-scope 與 h1 語音檔。</p>
 <div class="week">{days}</div><div class="flags">{flags}</div></section>
 <section class="card"><h2>假日與補班</h2>
 <div class="grid"><label>停班日期<textarea name="closed" rows="5" placeholder="2026-12-25">{closed}</textarea></label>
