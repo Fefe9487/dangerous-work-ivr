@@ -1,0 +1,36 @@
+services:
+  ivr:
+    image: dangerous-work-ivr-public:asterisk-22.12.0
+    build: .
+    env_file: .env
+    ports:
+      - "${IVR_BIND_IP:-127.0.0.1}:5060:5060/udp"
+      - "${IVR_BIND_IP:-127.0.0.1}:10000-10063:10000-10063/udp"
+    volumes:
+      - ./config:/app/config:ro
+      - ./sounds:/app/sounds:ro
+    read_only: true
+    tmpfs:
+      - /run/ivr:uid=10001,gid=10001,mode=0700,size=4m
+      - /var/lib/asterisk:uid=10001,gid=10001,mode=0700,size=16m
+      - /var/log/asterisk:uid=10001,gid=10001,mode=0700,size=4m
+      - /var/spool/asterisk:uid=10001,gid=10001,mode=0700,size=4m
+      - /tmp:uid=10001,gid=10001,mode=0700,size=8m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 192
+    mem_limit: 512m
+    cpus: 2
+    restart: unless-stopped
+    stop_grace_period: 10s
+    healthcheck:
+      test: ["CMD", "/app/scripts/healthcheck.sh"]
+      interval: 10s
+      timeout: 4s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "2"

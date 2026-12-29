@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+backups
+**/__pycache__
+sounds/zh-TW/**
+!sounds/zh-TW/.gitkeep
+sounds/test/

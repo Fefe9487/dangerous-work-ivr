@@ -1,0 +1,65 @@
+settings:
+  input_timeout_seconds: 10
+  max_call_seconds: 900
+  max_ivr_calls: 8
+  ring_seconds: 20
+  max_ring_attempts: 3
+  agents: ["2001", "2002"]
+
+prompts:
+  opening: opening
+  scope: m0-scope
+  maintenance: maintenance
+  invalid: x0
+  closing: e0
+  transfer: h0
+
+nodes:
+  M0:
+    audio: [m0]
+    keys: {"1": P0, "2": L0, "3": T0, "9": M0, "0": SCOPE}
+  P0:
+    audio: [p0]
+    keys: {"1": P1, "2": P2, "3": P3, "4": P4, "9": P0, "*": M0}
+  P1:
+    audio: [p1, p-end]
+    keys: {"9": P1, "2": P0, "*": M0, "#": E0}
+  P2:
+    audio: [p2, p-end]
+    keys: {"9": P2, "2": P0, "*": M0, "#": E0}
+  P3:
+    audio: [p3, p-end]
+    keys: {"9": P3, "2": P0, "*": M0, "#": E0}
+  P4:
+    audio: [p4, p-end]
+    keys: {"9": P4, "2": P0, "*": M0, "#": E0}
+  L0:
+    audio: [l0, l-end]
+    keys: {"9": L0, "*": M0, "#": E0}
+  T0:
+    audio: [t0]
+    keys: {"1": T1, "2": T2, "3": T3, "4": T4, "9": T0, "*": M0}
+  T1:
+    audio: [t1]
+    next: T5
+  T2:
+    audio: [t2]
+    next: T5
+  T3:
+    audio: [t3]
+    next: T5
+  T4:
+    audio: [t4]
+    next: T5
+  T5:
+    audio: [t5]
+    keys: {"1": E0, "2": H0, "3": L0, "9": TECH_PREVIOUS, "*": T0}
+  H1:
+    audio: [h1]
+    keys: {"*": M0, "#": E0}
+  H2:
+    audio: [h2]
+    keys: {"1": H0, "*": M0, "#": E0}
+  H2_LIMIT:
+    audio: [h2-limit]
+    keys: {"*": M0, "#": E0}

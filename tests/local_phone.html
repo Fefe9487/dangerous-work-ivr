@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="demo-key" content="__DEMO_KEY__">
+<title>本機 IVR 試撥</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#142740;background:#f1f5fa;line-height:1.5}
+*{box-sizing:border-box}body{margin:0}main{max-width:860px;margin:48px auto;padding:0 20px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:18px;margin:0}.subtitle{margin:0 0 22px;color:#52667d}
+.columns{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:white;border:1px solid #d9e2ee;border-radius:14px;padding:20px;box-shadow:0 8px 24px #193d6510}
+.phone-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.status{background:#e9f0f8;border-radius:20px;padding:5px 11px;font-size:14px;color:#243d5b}
+.status[data-state=connected]{background:#def4e9;color:#16563e}
+.status[data-state=failed]{background:#fce6e4;color:#8d2821}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}
+button{font:inherit;font-weight:690;cursor:pointer;border:1px solid #b7cadf;border-radius:8px;padding:10px 12px;background:#f1f6fd;color:#193653}
+button:disabled{cursor:default;opacity:.48}button:focus-visible{outline:3px solid #55a2f7;outline-offset:2px}
+button:not(:disabled):hover{background:#e2efff}.keys button{font-size:21px;min-height:48px}
+.actions{display:grid;grid-template-columns:2fr 1fr;gap:9px}
+#dial{background:#2359c4;border-color:#2359c4;color:white}#dial:hover:not(:disabled){background:#17469f}
+#hangup{background:#fff0ef;color:#982c22;border-color:#dfb9b6}
+#feedback{min-height:24px;margin:12px 0 0;color:#425971;font-size:14px}
+.guide dl{margin:10px 0 0}.guide dt{font-weight:700;margin:12px 0 3px}
+.guide dd{margin:0;color:#425971}.note{border-top:1px solid #d9e2ee;margin:18px 0 0;padding-top:14px;color:#425971;font-size:14px}
+@media(max-width:650px){main{margin:25px auto}.columns{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>本機 IVR 試撥</h1>
+<p class="subtitle">透過本機 SIP 分機 9001 撥入 7000</p>
+<div class="columns">
+<section class="card" aria-label="電話">
+<div class="phone-head"><h2>7000</h2><span class="status" id="state" data-state="ready" role="status">待撥號</span></div>
+<div class="keys" id="keys" aria-label="電話鍵盤"></div>
+<div class="actions"><button id="dial" type="button">撥打 7000</button><button id="hangup" type="button" disabled>掛斷</button></div>
+<p id="feedback" role="status"></p>
+</section>
+<section class="card guide">
+<h2>可試的業務流程</h2>
+<dl>
+<dt>制度問答</dt><dd>主選單按 1，再按 1 聽制度目的。按 9 重聽，按 2 回到制度選單。</dd>
+<dt>作業認定與通報責任</dt><dd>主選單按 2，聽勞動檢查機構指引。按 * 回主選單。</dd>
+<dt>技術客服</dt><dd>主選單按 3，再按 1 聽帳號與登入。自助排除後按 2，確認人工服務時段判斷。</dd>
+</dl>
+<p class="note">接通後可點選電話鍵盤，也可使用實體鍵盤。語音由本機 Asterisk 播放。</p>
+</section>
+</div>
+</main>
+<script>
+const key = document.querySelector('meta[name=demo-key]').content;
+const dial = document.querySelector('#dial');
+const hangup = document.querySelector('#hangup');
+const state = document.querySelector('#state');
+const feedback = document.querySelector('#feedback');
+const keypad = document.querySelector('#keys');
+let callId = null;
+let nextAt = 0;
+
+for (const digit of '123456789*0#') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = digit;
+  button.disabled = true;
+  button.addEventListener('click', () => sendKey(digit));
+  keypad.append(button);
+}
+
+function display(value, label, message = '') {
+  state.dataset.state = value;
+  state.textContent = label;
+  feedback.textContent = message;
+  dial.disabled = value === 'dialing' || value === 'connected';
+  hangup.disabled = value !== 'connected';
+  for (const button of keypad.children) button.disabled = value !== 'connected';
+}
+
+async function request(path, data) {
+  const result = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json','X-Demo-Key':key},
+    body:data ? JSON.stringify(data) : undefined});
+  if (!result.ok) {
+    const error = await result.json().catch(() => ({}));
+    throw new Error(error.error || '目前無法完成操作。');
+  }
+  return result.json();
+}
+
+async function sendKey(digit) {
+  if (!callId || state.dataset.state !== 'connected') return;
+  try {
+    await request('/key', {id:callId, key:digit});
+    feedback.textContent = digit === 'hangup' ? '正在掛斷。' : '已送出 ' + digit;
+  } catch (error) {
+    feedback.textContent = error.message;
+  }
+}
+
+async function receiveAudio(id, output) {
+  const response = await fetch('/audio?id=' + encodeURIComponent(id));
+  if (!response.ok || !response.body) throw new Error('沒有收到 IVR 音訊。');
+  const stream = response.body.getReader();
+  let remainder = null;
+  try {
+    while (true) {
+      const {done, value} = await stream.read();
+      if (done) break;
+      const bytes = new Uint8Array(value.length + (remainder === null ? 0 : 1));
+      if (remainder !== null) bytes[0] = remainder;
+      bytes.set(value, bytes.length - value.length);
+      remainder = bytes.length % 2 ? bytes[bytes.length - 1] : null;
+      const samples = Math.floor(bytes.length / 2);
+      if (!samples) continue;
+      const pcm = new DataView(bytes.buffer);
+      const audio = output.createBuffer(1, samples, 8000);
+      const channel = audio.getChannelData(0);
+      for (let i = 0; i < samples; i++) channel[i] = pcm.getInt16(2 * i, true) / 32768;
+      const player = output.createBufferSource();
+      player.buffer = audio;
+      player.connect(output.destination);
+      nextAt = Math.max(nextAt, output.currentTime + 0.10);
+      player.start(nextAt);
+      nextAt += audio.duration;
+    }
+  } finally {
+    stream.releaseLock();
+  }
+  await new Promise(resolve => setTimeout(resolve, Math.max(0, nextAt - output.currentTime) * 1000));
+}
+
+dial.addEventListener('click', async () => {
+  let output;
+  display('dialing', '撥號中');
+  try {
+    output = new AudioContext();
+    await output.resume();
+    nextAt = 0;
+    callId = (await request('/dial')).id;
+    display('connected', '已接通', '請聽語音後選擇按鍵。');
+    await receiveAudio(callId, output);
+    const result = await fetch('/state?id=' + encodeURIComponent(callId)).then(response => response.json());
+    display(result.state === 'failed' ? 'failed' : 'ended',
+            result.state === 'failed' ? '通話中斷' : '已結束', '可再次撥打 7000。');
+  } catch (error) {
+    if (callId) await sendKey('hangup');
+    display('failed', '通話未完成', error.message);
+  } finally {
+    callId = null;
+    if (output) await output.close();
+  }
+});
+hangup.addEventListener('click', () => sendKey('hangup'));
+window.addEventListener('keydown', event => {
+  if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && /^[0-9*#]$/.test(event.key)) {
+    event.preventDefault();
+    sendKey(event.key);
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (callId) fetch('/key', {method:'POST',keepalive:true,headers:{'Content-Type':'application/json','X-Demo-Key':key},
+    body:JSON.stringify({id:callId,key:'hangup'})}).catch(() => {});
+});
+</script>
+</body>
+</html>

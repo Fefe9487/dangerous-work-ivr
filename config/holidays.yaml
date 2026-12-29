@@ -1,0 +1,4 @@
+# ISO local dates. closed takes precedence over workdays.
+closed: []
+# Explicit windows for approved makeup days, including weekends.
+workdays: {}

@@ -1,0 +1,5 @@
+services:
+  ivr:
+    volumes:
+      - ${IVR_TEST_CONFIG:?Set IVR_TEST_CONFIG}:/app/config:ro
+      - ${IVR_TEST_SOUNDS:?Set IVR_TEST_SOUNDS}:/app/sounds:ro
