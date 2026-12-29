@@ -53,7 +53,8 @@ let active = false;
 let audioContext;
 let audioSource;
 let playback = 0;
-let lastPrompts = [];
+let repeatPrompts = [];
+const downloads = new Map();
 const buffers = new Map();
 
 function stopAudio() {
@@ -65,16 +66,35 @@ function stopAudio() {
   ui["audio-status"].textContent = "";
 }
 
-function promptBuffer(name) {
-  if (!buffers.has(name)) {
-    const task = fetch("./demo-audio/" + encodeURIComponent(name) + ".wav?v=audio1")
+function promptBytes(name) {
+  if (!downloads.has(name)) {
+    const request = fetch("./demo-audio/" + encodeURIComponent(name) + ".wav?v=audio1", {
+      signal: AbortSignal.timeout(8000)
+    })
       .then((reply) => {
         if (!reply.ok) throw new Error("語音檔未載入");
         return reply.arrayBuffer();
       })
+      .catch((error) => {
+        downloads.delete(name);
+        throw error;
+      });
+    downloads.set(name, request);
+  }
+  return downloads.get(name);
+}
+
+function promptBuffer(name) {
+  if (!buffers.has(name)) {
+    const task = promptBytes(name)
       .then((bytes) => audioContext.decodeAudioData(bytes))
+      .then((buffer) => {
+        downloads.delete(name);
+        return buffer;
+      })
       .catch((error) => {
         buffers.delete(name);
+        downloads.delete(name);
         throw error;
       });
     buffers.set(name, task);
@@ -82,19 +102,29 @@ function promptBuffer(name) {
   return buffers.get(name);
 }
 
-async function play(prompts) {
+async function play(prompts, replay = prompts) {
   stopAudio();
-  lastPrompts = prompts;
-  ui.replay.disabled = prompts.length === 0;
+  repeatPrompts = replay;
+  ui.replay.disabled = replay.length === 0;
   if (!prompts.length) return;
   const current = playback;
   ui["audio-status"].textContent = "載入語音…";
   try {
     if (!audioContext) audioContext = new AudioContext();
     await audioContext.resume();
-    const samples = await Promise.all(prompts.map(promptBuffer));
-    for (const sample of samples) {
+    if (current !== playback) return;
+
+    // Prepare all files, but wait only for the clip that is about to play.
+    const pending = prompts.map((name) => promptBuffer(name).catch(() => null));
+    let missing = false;
+    let played = false;
+    for (const clip of pending) {
+      const sample = await clip;
       if (current !== playback) return;
+      if (!sample) {
+        missing = true;
+        continue;
+      }
       ui["audio-status"].textContent = "播放中";
       const source = audioContext.createBufferSource();
       audioSource = source;
@@ -106,8 +136,14 @@ async function play(prompts) {
       });
       source.disconnect();
       if (audioSource === source) audioSource = null;
+      if (current !== playback) return;
+      played = true;
     }
-    if (current === playback) ui["audio-status"].textContent = "播放完畢";
+    if (missing) {
+      ui["audio-status"].textContent = played ? "部分語音未載入，可重播語音。" : "無法播放語音，請按重播語音。";
+    } else {
+      ui["audio-status"].textContent = "播放完畢";
+    }
   } catch {
     if (current === playback) ui["audio-status"].textContent = "無法播放語音，請按重播語音。";
   }
@@ -160,7 +196,7 @@ function navigate(target, {opening = false, manualHangup = false} = {}) {
   if (target === "SCOPE") {
     node = "M0";
     show("人工客服僅協助平台操作與系統異常。個案作業認定請走勞檢指引。");
-    play([routes.prompts.scope, ...nodePrompts()]);
+    play([routes.prompts.scope, ...nodePrompts()], nodePrompts());
     return;
   }
   if (target === "H0") {
@@ -183,7 +219,7 @@ function navigate(target, {opening = false, manualHangup = false} = {}) {
   active = node !== "E0";
   show();
   const clips = node === "E0" && !manualHangup ? [routes.prompts.closing] : nodePrompts();
-  play([...prefix, ...clips]);
+  play([...prefix, ...clips], opening ? clips : [...prefix, ...clips]);
 }
 
 function press(key) {
@@ -199,7 +235,7 @@ function press(key) {
     show("連續兩次未收到有效選項，已結束通話。");
   } else {
     show("未收到有效選項，請依提示重新選擇。");
-    play([routes.prompts.invalid, ...nodePrompts()]);
+    play([routes.prompts.invalid, ...nodePrompts()], nodePrompts());
   }
 }
 
@@ -209,7 +245,7 @@ ui.dial.addEventListener("click", () => {
   navigate("M0", {opening: true});
 });
 ui.hangup.addEventListener("click", () => navigate("E0", {manualHangup: true}));
-ui.replay.addEventListener("click", () => play(lastPrompts));
+ui.replay.addEventListener("click", () => play(repeatPrompts));
 ui.timeout.addEventListener("click", () => press(null));
 window.addEventListener("keydown", (event) => {
   if (active && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && /^[0-9*#]$/.test(event.key)) {
@@ -225,6 +261,9 @@ fetch("./routes.json?v=audio1")
   })
   .then((data) => {
     routes = data;
+    for (const name of [routes.prompts.opening, ...routes.nodes.M0.audio]) {
+      promptBytes(name).catch(() => {});
+    }
     ui.dial.disabled = false;
   })
   .catch(() => {
