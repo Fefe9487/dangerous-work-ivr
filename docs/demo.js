@@ -31,7 +31,7 @@ const cards = {
   T5: ["自助排除結果", "請選擇現在需要的協助。", {
     1: "已解決，結束通話", 2: "仍有技術問題", 3: "詢問作業認定及法規", 9: "重聽剛才的說明", "*": "返回系統操作"
   }],
-  H1: ["目前為非人工服務時間", "可於服務時間再試，或回到主選單繼續使用自助服務。", {
+  H1: ["目前為非人工服務時間", "示範人工服務時段為週一至週五 09:00–12:30、13:30–17:00，午休為 12:30–13:30。可返回主選單繼續使用自助服務。", {
     "*": "返回主選單", "#": "結束通話"
   }],
   H2: ["技術客服暫時無法接聽", "可繼續等候，或返回主選單。", {
@@ -68,8 +68,8 @@ function stopAudio() {
 
 function promptBytes(name) {
   if (!downloads.has(name)) {
-    const request = fetch("./demo-audio/" + encodeURIComponent(name) + ".wav?v=audio1", {
-      signal: AbortSignal.timeout(8000)
+    const request = fetch("./demo-audio/" + encodeURIComponent(name) + ".mp3?v=audio3", {
+      signal: AbortSignal.timeout(15000)
     })
       .then((reply) => {
         if (!reply.ok) throw new Error("語音檔未載入");
@@ -195,8 +195,8 @@ function navigate(target, {opening = false, manualHangup = false} = {}) {
   const prefix = opening ? [routes.prompts.opening] : [];
   if (target === "SCOPE") {
     node = "M0";
-    show("人工客服僅協助平台操作與系統異常。個案作業認定請走勞檢指引。");
-    play([routes.prompts.scope, ...nodePrompts()], nodePrompts());
+    show("人工客服僅協助平台操作與系統異常。示範人工服務時段為週一至週五 09:00–12:30、13:30–17:00，午休為 12:30–13:30。");
+    play([routes.prompts.scope, ...nodePrompts()], [routes.prompts.scope]);
     return;
   }
   if (target === "H0") {
