@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#122541">
 <title>危險作業通報 IVR 試玩</title>
 <link rel="stylesheet" href="./demo.css?v=audio1">
-<script src="./demo.js?v=hours7" defer></script>
+<script src="./demo.js?v=hours8" defer></script>
 </head>
 <body>
 <header>
   <div class="wrap top">
-    <div><h1>危險作業通報 IVR</h1><p>使用電話鍵盤試走制度問答、勞檢指引和技術客服流程。</p></div>
+    <div><h1>危險作業通報 IVR</h1><p>使用電話鍵盤試走制度問答、勞檢指引和技術服務人員流程。</p></div>
     <a href="https://github.com/Fefe9487/dangerous-work-ivr">GitHub 專案</a>
   </div>
 </header>
@@ -21,7 +21,7 @@
       <div class="screen-top"><span class="status" id="status" data-value="idle">待撥號</span><span>流程展示</span></div>
       <div id="message" aria-live="polite">
         <h2 id="title">撥打 7000</h2>
-        <p id="prompt">選擇客服情境後，按「撥打 7000」開始。</p>
+        <p id="prompt">選擇服務情境後，按「撥打 7000」開始。</p>
         <p id="notice" class="notice" hidden></p>
         <ul id="options" class="options" aria-label="目前可用選項"></ul>
       </div>
@@ -32,11 +32,11 @@
       </div>
     </section>
     <section class="phone" aria-label="電話鍵盤">
-      <label for="scenario">客服情境</label>
+      <label for="scenario">服務情境</label>
       <select id="scenario">
-        <option value="open">服務時間內，客服可接聽</option>
+        <option value="open">服務時間內，技術服務人員可接聽</option>
         <option value="closed">非服務時間</option>
-        <option value="busy">服務時間內，客服忙線或離線</option>
+        <option value="busy">服務時間內，技術服務人員忙線或離線</option>
       </select>
       <div id="keypad" class="keypad"></div>
       <div class="actions">
