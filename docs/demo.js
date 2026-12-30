@@ -31,7 +31,7 @@ const cards = {
   T5: ["自助排除結果", "請選擇現在需要的協助。", {
     1: "已解決，結束通話", 2: "仍有技術問題", 3: "詢問作業認定及法規", 9: "重新收聽剛才的說明", "*": "返回系統操作"
   }],
-  H1: ["目前非人工服務時間", "示範人工客服服務時段是週一至週五 09:00–12:30、13:30–17:00，午休 12:30–13:30，國定假日、停班日或臨時暫停服務期間除外。可重新收聽或返回主選單繼續使用自助服務。", {
+  H1: ["目前非人工服務時間", "人工客服服務時段是週一至週五 09:00–12:30、13:30–17:00，午休 12:30–13:30，國定假日、停班日或臨時暫停服務期間除外。可重新收聽或返回主選單繼續使用自助服務。", {
     9: "重新收聽公告", "*": "返回主選單", "#": "結束通話"
   }],
   H2: ["技術客服暫時無法接聽", "可繼續等候，或返回主選單。", {
@@ -68,7 +68,7 @@ function stopAudio() {
 
 function promptBytes(name) {
   if (!downloads.has(name)) {
-    const request = fetch("./demo-audio/" + encodeURIComponent(name) + ".mp3?v=audio4", {
+    const request = fetch("./demo-audio/" + encodeURIComponent(name) + ".mp3?v=audio5", {
       signal: AbortSignal.timeout(15000)
     })
       .then((reply) => {
@@ -195,7 +195,7 @@ function navigate(target, {opening = false, manualHangup = false} = {}) {
   const prefix = opening ? [routes.prompts.opening] : [];
   if (target === "SCOPE") {
     node = "M0";
-    show("人工客服僅協助平台操作與系統異常。示範人工客服服務時段是週一至週五 09:00–12:30、13:30–17:00，午休 12:30–13:30，國定假日及停班日除外。");
+    show("人工客服僅協助平台操作與系統異常。服務時段是週一至週五 09:00–12:30、13:30–17:00，午休 12:30–13:30，國定假日及停班日除外。");
     play([routes.prompts.scope, ...nodePrompts()], [routes.prompts.scope]);
     return;
   }
