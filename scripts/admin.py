@@ -90,7 +90,7 @@ def render(mode, message="", error=False):
     )
     days = "".join(
         f'<label>{label}<input name="{day}" type="text" value="{escape(", ".join(hours[mode][day]))}" '
-        'placeholder="09:00-12:30, 13:30-17:00"></label>'
+        'placeholder="09:00-12:00, 13:30-16:30"></label>'
         for day, label in zip(DAYS, DAY_LABELS)
     )
     flags = "".join(

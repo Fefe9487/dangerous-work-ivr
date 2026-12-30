@@ -34,8 +34,8 @@ CASES = {
     "sunday": ("closed", SUN, "10:00"),
     "holiday": ("closed", FRI, "10:00"),
     "suspended": ("closed", MON, "10:00"),
-    "closing-time": ("closed", MON, "17:00"),
-    "lunch": ("closed", MON, "12:30"),
+    "closing-time": ("closed", MON, "16:30"),
+    "lunch": ("closed", MON, "12:00"),
     "lunch-reopen": ("open", MON, "13:30"),
     "makeup": ("open", SAT, "09:00"),
 }
@@ -73,7 +73,7 @@ def run_case(name):
         hours = {
             "timezone": "Asia/Taipei", "approved": False, "suspend_agents": name == "suspended",
             "maintenance_announcement": False,
-            "demo": {day: ["09:00-12:30", "13:30-17:00"] if i < 5 else [] for i, day in enumerate(days)},
+            "demo": {day: ["09:00-12:00", "13:30-16:30"] if i < 5 else [] for i, day in enumerate(days)},
             "production": dict.fromkeys(days, []),
         }
         holidays = {"closed": [FRI] if name == "holiday" else [],
